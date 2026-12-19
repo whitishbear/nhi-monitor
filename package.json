@@ -1,0 +1,32 @@
+{
+  "name": "nhi-monitor",
+  "version": "1.0.0",
+  "description": "Continuous discovery and risk checks for non-human identities (clients, service accounts, app secrets, API tokens) across Keycloak, Okta and Entra ID",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/web/server.js",
+    "dev": "node --env-file=.env --disable-warning=ExperimentalWarning --watch src/web/server.js",
+    "discover": "node --env-file=.env --disable-warning=ExperimentalWarning src/cli.js discover",
+    "findings": "node --env-file=.env --disable-warning=ExperimentalWarning src/cli.js findings",
+    "inventory": "node --env-file=.env --disable-warning=ExperimentalWarning src/cli.js inventory",
+    "watch": "node --env-file=.env --disable-warning=ExperimentalWarning src/cli.js watch",
+    "scan": "node --env-file=.env --disable-warning=ExperimentalWarning src/cli.js scan",
+    "rotate": "node --env-file=.env --env-file=.env.rotator --disable-warning=ExperimentalWarning src/cli.js rotate",
+    "disable": "node --env-file=.env --env-file=.env.rotator --disable-warning=ExperimentalWarning src/cli.js disable",
+    "enable": "node --env-file=.env --env-file=.env.rotator --disable-warning=ExperimentalWarning src/cli.js enable",
+    "report": "node --env-file=.env --disable-warning=ExperimentalWarning src/cli.js report",
+    "verify-log": "node --env-file=.env --disable-warning=ExperimentalWarning src/cli.js verify-log",
+    "demo:stolen-secret": "node --env-file=.env scripts/demo-stolen-secret.js",
+    "demo:hr-leaver": "node --env-file=.env scripts/demo-hr-leaver.js",
+    "test": "node --test --disable-warning=ExperimentalWarning"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "nodemailer": "^10.6.7"
+  }
+}

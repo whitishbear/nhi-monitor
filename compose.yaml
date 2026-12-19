@@ -1,0 +1,30 @@
+# The always-on part in Docker: discovery every hour, machine sign-ins every
+# minute, alerts, and the dashboard on http://localhost:3008.
+#
+# Not in the container on purpose:
+#   - the repo scan (it would need your whole user folder mounted): run
+#     `npm run discover` on Windows for that, it scans and merges findings;
+#   - .env.rotator (manage-clients): rotate and disable run from the CLI.
+services:
+  nhi-monitor:
+    build: .
+    container_name: nhi-monitor
+    env_file: .env
+    environment:
+      HR_CSV: /hr/employees.csv
+      SCAN_ROOTS: ""
+    volumes:
+      - nhi-data:/data
+      - ${LAB_PATH:-../iam-lab}/hr:/hr:ro
+    ports:
+      - "127.0.0.1:3008:3008"
+    restart: unless-stopped
+    networks: [lab]
+
+volumes:
+  nhi-data:
+
+networks:
+  lab:
+    name: northwind_default
+    external: true

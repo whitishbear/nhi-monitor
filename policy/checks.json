@@ -1,0 +1,52 @@
+{
+  "_comment": "Thresholds for the checks in src/checks/. Change them by PR, like the inventory.",
+  "rotateEveryDays": 90,
+  "expiringWithinDays": 14,
+  "maxSecretLifetimeDays": 180,
+  "dormantDays": 30,
+  "learnDays": 7,
+  "failedAuth": { "count": 5, "minutes": 10 },
+  "ignoreKeycloakClients": ["account", "account-console", "admin-cli", "broker", "realm-management", "security-admin-console"],
+  "privilege": {
+    "_comment": "tier0 = can take over the identity system (grant itself anything, read or reset every secret). admin = can change people, groups, apps. Anything else = limited.",
+    "tier0": [
+      "realm-management:realm-admin",
+      "realm-management:manage-realm",
+      "realm-management:manage-clients",
+      "realm-management:manage-authorization",
+      "realm-management:impersonation",
+      "realm-management:view-clients",
+      "graph:RoleManagement.ReadWrite.Directory",
+      "graph:AppRoleAssignment.ReadWrite.All",
+      "graph:Application.ReadWrite.All",
+      "graph:Directory.ReadWrite.All",
+      "okta-role:SUPER_ADMIN",
+      "okta-role:ORG_ADMIN",
+      "okta-scope:okta.roles.manage",
+      "okta-scope:okta.apps.manage",
+      "okta-scope:okta.apiTokens.manage"
+    ],
+    "admin": [
+      "realm-management:manage-users",
+      "realm-management:manage-events",
+      "realm-management:manage-identity-providers",
+      "realm-management:create-client",
+      "graph:*.ReadWrite*",
+      "okta-role:*_ADMIN",
+      "okta-scope:*.manage"
+    ],
+    "why": {
+      "realm-management:view-clients": "returns every client secret in clear text (Keycloak 26.6), so it can act as any client",
+      "realm-management:manage-clients": "can change any client: redirect URIs, secrets, scopes",
+      "realm-management:realm-admin": "full control of the realm",
+      "realm-management:manage-realm": "can change sign-in flows, keys and identity providers",
+      "realm-management:impersonation": "can sign in as any user",
+      "graph:AppRoleAssignment.ReadWrite.All": "can grant any app (itself included) any Graph permission, a path to Global Administrator",
+      "graph:Application.ReadWrite.All": "can add a secret to any app registration and sign in as it",
+      "graph:RoleManagement.ReadWrite.Directory": "can make anyone Global Administrator",
+      "graph:Directory.ReadWrite.All": "can change most of the directory",
+      "okta-role:SUPER_ADMIN": "an API token carries its admin's rights: this one can do anything in Okta",
+      "okta-role:ORG_ADMIN": "can manage users, groups and apps across the org"
+    }
+  }
+}

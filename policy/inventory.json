@@ -1,0 +1,239 @@
+{
+  "_comment": [
+    "Declared machine identities of the Northwind Lab. Every NHI the monitor discovers must be listed here with a human owner from HR (iam-lab/hr/employees.csv).",
+    "Change this file by pull request: the PR is the approval. id formats: keycloak:<clientId>, entra:<app display name>, okta-app:<label>, okta-token:<token name>, declared:<name>.",
+    "secretLocations: where the secret is meant to live, as <repo>/<file>:<VARIABLE>, relative to SCAN_ROOTS. A copy anywhere else is secret sprawl.",
+    "networks: names of NETWORK_<NAME> settings in .env (localhost is built in). Only client-credentials sign-ins are checked. Empty = learn the usual addresses for learnDays, then alert on new ones.",
+    "acceptedRisks: a finding someone with the authority accepted, until a date. After that date it opens again."
+  ],
+  "nhis": [
+    {
+      "id": "keycloak:playground-vulnerable",
+      "owner": "jamal.wilson",
+      "purpose": "Project 3: deliberately vulnerable public client for the OAuth attack demos. Enabled only during a demo.",
+      "permissions": [],
+      "secretLocations": []
+    },
+    {
+      "id": "keycloak:playground-hardened",
+      "owner": "jamal.wilson",
+      "purpose": "Project 3: the hardened sign-in of the OAuth playground.",
+      "permissions": [],
+      "secretLocations": ["oauth-playground/.env:OIDC_CLIENT_SECRET"]
+    },
+    {
+      "id": "keycloak:one-app-oidc",
+      "owner": "ethan.wright",
+      "purpose": "Project 2: OIDC sign-in for the one-app portal.",
+      "permissions": [],
+      "secretLocations": ["one-app-three-protocols/.env:KEYCLOAK_OIDC_CLIENT_SECRET"]
+    },
+    {
+      "id": "keycloak:https://portal.gilbertobi.com/saml/keycloak",
+      "owner": "ethan.wright",
+      "purpose": "Project 2: SAML sign-in for the one-app portal (no secret: SAML client).",
+      "permissions": [],
+      "secretLocations": []
+    },
+    {
+      "id": "keycloak:jml-sync",
+      "owner": "erin.walsh",
+      "purpose": "Project 1: joiner/mover/leaver sync from Keycloak to the SCIM server.",
+      "permissions": ["realm-management:view-users", "realm-management:manage-users"],
+      "networks": ["home"],
+      "secretLocations": ["jml-scim/.env:JML_CLIENT_SECRET"]
+    },
+    {
+      "id": "keycloak:expenses-gateway",
+      "owner": "lucas.meyer",
+      "purpose": "Project 4: the expenses app's sign-in (backend for frontend).",
+      "permissions": [],
+      "secretLocations": ["zero-trust-gateway/.env:GATEWAY_CLIENT_SECRET"]
+    },
+    {
+      "id": "keycloak:expenses-api",
+      "owner": "lucas.meyer",
+      "purpose": "Project 4: resource server that exchanges tokens to call payments-api.",
+      "permissions": [],
+      "secretLocations": ["zero-trust-gateway/.env:EXPENSES_CLIENT_SECRET"]
+    },
+    {
+      "id": "keycloak:payments-api",
+      "owner": "lucas.meyer",
+      "purpose": "Project 4: audience only. Nothing should ever sign in as it.",
+      "permissions": [],
+      "secretLocations": []
+    },
+    {
+      "id": "keycloak:finance-batch",
+      "owner": "zoe.campbell",
+      "purpose": "Project 4: nightly batch that reads payments (client credentials + DPoP).",
+      "permissions": [],
+      "networks": ["home"],
+      "secretLocations": ["zero-trust-gateway/.env:FINANCE_BATCH_CLIENT_SECRET"]
+    },
+    {
+      "id": "keycloak:access-review",
+      "owner": "jamal.wilson",
+      "purpose": "Project 5: reviewers' sign-in to the access review page.",
+      "permissions": [],
+      "secretLocations": ["access-review-bot/.env:REVIEW_CLIENT_SECRET"]
+    },
+    {
+      "id": "keycloak:access-review-bot",
+      "owner": "jamal.wilson",
+      "purpose": "Project 5: collects access and evidence, carries out approved revokes.",
+      "permissions": ["realm-management:view-users", "realm-management:view-events", "realm-management:manage-users"],
+      "networks": ["home"],
+      "secretLocations": ["access-review-bot/.env:BOT_CLIENT_SECRET"]
+    },
+    {
+      "id": "keycloak:nhi-monitor",
+      "owner": "jamal.wilson",
+      "purpose": "Project 6: this monitor. Read only, but view-clients reveals every client secret.",
+      "rotateEveryDays": 30,
+      "permissions": ["realm-management:view-clients", "realm-management:view-users", "realm-management:view-events"],
+      "networks": ["home"],
+      "secretLocations": ["nhi-monitor/.env:MONITOR_CLIENT_SECRET"],
+      "acceptedRisks": [
+        {
+          "check": "dangerous-permission",
+          "reason": "Keycloak has no role that lists clients without their secrets. Mitigated: 30-day rotation, network check on itself, secret never stored or logged.",
+          "approvedBy": "jamal.wilson",
+          "until": "2027-06-30"
+        }
+      ]
+    },
+    {
+      "id": "keycloak:nhi-rotator",
+      "owner": "jamal.wilson",
+      "purpose": "Project 6: rotates secrets and disables clients, only from the CLI after a typed yes.",
+      "rotateEveryDays": 30,
+      "permissions": ["realm-management:manage-clients"],
+      "networks": ["home"],
+      "secretLocations": ["nhi-monitor/.env.rotator:ROTATOR_CLIENT_SECRET"],
+      "acceptedRisks": [
+        {
+          "check": "dangerous-permission",
+          "reason": "Rotating secrets needs manage-clients. Kept out of the running container and used only from the CLI.",
+          "approvedBy": "jamal.wilson",
+          "until": "2027-06-30"
+        }
+      ]
+    },
+
+    {
+      "id": "entra:Northwind One App (OIDC)",
+      "owner": "ethan.wright",
+      "purpose": "Project 2: OIDC sign-in and Graph /me in Entra ID.",
+      "permissions": [],
+      "secretLocations": ["one-app-three-protocols/.env:ENTRA_OIDC_CLIENT_SECRET"]
+    },
+    {
+      "id": "entra:Northwind One App (SAML)",
+      "owner": "ethan.wright",
+      "purpose": "Project 2: SAML sign-in in Entra ID (signing certificate, no secret).",
+      "permissions": [],
+      "secretLocations": []
+    },
+    {
+      "id": "entra:access-review-bot (Northwind lab)",
+      "owner": "jamal.wilson",
+      "purpose": "Project 5: reads users and app role assignments.",
+      "permissions": ["graph:User.Read.All", "graph:Application.Read.All"],
+      "secretLocations": ["access-review-bot/.env:ENTRA_REVIEW_CLIENT_SECRET"]
+    },
+    {
+      "id": "entra:nhi-monitor (Northwind lab)",
+      "owner": "jamal.wilson",
+      "purpose": "Project 6: reads app registrations, their credentials and permissions.",
+      "permissions": ["graph:Application.Read.All"],
+      "secretLocations": ["nhi-monitor/.env:ENTRA_MONITOR_CLIENT_SECRET"]
+    },
+    {
+      "id": "entra:terraform",
+      "owner": "erin.walsh",
+      "purpose": "Terraform for terraform/entra (made by hand in project 2). Can grant itself any permission.",
+      "permissions": [
+        "graph:Application.ReadWrite.All",
+        "graph:AppRoleAssignment.ReadWrite.All",
+        "graph:DelegatedPermissionGrant.ReadWrite.All",
+        "graph:Group.ReadWrite.All",
+        "graph:User.ReadWrite.All",
+        "graph:Policy.Read.All",
+        "graph:Policy.ReadWrite.ApplicationConfiguration"
+      ],
+      "secretLocations": ["iam-lab/.env:ARM_CLIENT_SECRET"]
+    },
+
+    {
+      "id": "okta-app:Northwind One App (OIDC)",
+      "owner": "ethan.wright",
+      "purpose": "Project 2: OIDC sign-in in Okta.",
+      "permissions": [],
+      "secretLocations": ["one-app-three-protocols/.env:OKTA_OIDC_CLIENT_SECRET"]
+    },
+    {
+      "id": "okta-token:terraform",
+      "owner": "erin.walsh",
+      "purpose": "Terraform for terraform/okta (SSWS API token, made by hand in project 2). Rename the id if your token has another name.",
+      "permissions": ["okta-role:SUPER_ADMIN"],
+      "secretLocations": ["iam-lab/.env:OKTA_API_TOKEN"]
+    },
+    {
+      "id": "okta-token:access-review-bot",
+      "owner": "jamal.wilson",
+      "purpose": "Project 5: reads Okta users and groups (optional).",
+      "permissions": ["okta-role:SUPER_ADMIN"],
+      "secretLocations": ["access-review-bot/.env:OKTA_REVIEW_TOKEN"]
+    },
+    {
+      "id": "okta-token:nhi-monitor",
+      "owner": "jamal.wilson",
+      "purpose": "Project 6: reads Okta apps, their secrets' dates and API tokens (optional).",
+      "permissions": ["okta-role:SUPER_ADMIN"],
+      "secretLocations": ["nhi-monitor/.env:OKTA_MONITOR_TOKEN"]
+    },
+
+    {
+      "id": "declared:keycloak-master-terraform",
+      "source": "declared",
+      "name": "Keycloak master realm client \"terraform\"",
+      "owner": "erin.walsh",
+      "purpose": "Terraform for terraform/keycloak. Lives in the master realm, which the monitor can't see: declared by hand.",
+      "createdAt": null,
+      "permissions": ["realm-management:realm-admin"],
+      "secretLocations": ["iam-lab/.env:KEYCLOAK_CLIENT_SECRET"]
+    },
+    {
+      "id": "declared:cloudflare-tunnel",
+      "source": "declared",
+      "name": "Cloudflare Tunnel token (northwind-lab)",
+      "owner": "erin.walsh",
+      "purpose": "Lets cloudflared publish sso.gilbertobi.com and the app hosts.",
+      "createdAt": null,
+      "permissions": ["cloudflare:tunnel-run"],
+      "secretLocations": ["iam-lab/.env:CLOUDFLARE_TUNNEL_TOKEN"]
+    },
+    {
+      "id": "declared:brevo-smtp",
+      "source": "declared",
+      "name": "Brevo SMTP key",
+      "owner": "erin.walsh",
+      "purpose": "Outbound mail for Keycloak (project 1) and the bots' alerts.",
+      "createdAt": null,
+      "permissions": ["brevo:smtp-send"],
+      "secretLocations": ["iam-lab/.env:TF_VAR_brevo_smtp_key", "access-review-bot/.env:SMTP_PASS", "nhi-monitor/.env:SMTP_PASS"]
+    },
+    {
+      "id": "declared:scim-bearer-tokens",
+      "source": "declared",
+      "name": "Static SCIM bearer tokens (Okta and Entra ID provisioning)",
+      "owner": "erin.walsh",
+      "purpose": "Project 1: Okta and Entra ID call the SCIM server with these long-lived tokens.",
+      "createdAt": null,
+      "permissions": ["scim:write"],
+      "secretLocations": ["jml-scim/.env:SCIM_TOKENS"]
+    }
+  ]
+}
